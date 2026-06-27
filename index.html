@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>화학자재 CRM</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --danger: #dc2626;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+    }
+    .nav-brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary);
+      padding: 1rem 1.25rem 1rem 0;
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+      margin-right: 0.5rem;
+    }
+    .nav-link {
+      padding: 1.05rem 0.9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .nav-link:hover { color: var(--primary); }
+    .nav-link.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    /* ── Layout ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── Page header ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .page-title { font-size: 1.2rem; font-weight: 700; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, opacity 0.15s;
+      line-height: 1.4;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { opacity: 0.85; }
+    .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+    .btn-sm { padding: 0.275rem 0.6rem; font-size: 0.78rem; }
+
+    /* ── Search / Filter ── */
+    .search-bar { margin-bottom: 1rem; }
+    .search-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      outline: none;
+      background: white;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .filter-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-label { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+    .date-input {
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      outline: none;
+      background: white;
+    }
+    .date-input:focus { border-color: var(--primary); }
+
+    /* ── Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+      transition: box-shadow 0.15s, transform 0.1s;
+    }
+    .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-1px); }
+    .company-card { cursor: pointer; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .card-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.2rem; }
+    .card-actions { display: flex; gap: 0.4rem; margin-top: 0.75rem; justify-content: flex-end; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    /* ── Detail view ── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    .back-btn:hover { text-decoration: underline; }
+
+    .detail-header {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    }
+    .detail-header h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 0.75rem; }
+    .detail-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem 1.25rem;
+      font-size: 0.875rem;
+    }
+    .detail-field label { color: var(--text-muted); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 0.15rem; }
+    .detail-field p { color: var(--text); }
+    .detail-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1rem;
+      gap: 0;
+    }
+    .tab-btn {
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+      font-weight: 500;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .tab-header { display: flex; justify-content: flex-end; margin-bottom: 0.75rem; }
+
+    /* ── Record cards (consultations / samples) ── */
+    .record-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.875rem;
+      margin-bottom: 0.625rem;
+    }
+    .record-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.5rem; flex-wrap: wrap; }
+    .record-date { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+    .record-badge {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .record-content { font-size: 0.875rem; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+    .record-action-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-left: 3px solid #bfdbfe;
+      padding-left: 0.5rem;
+      margin-top: 0.45rem;
+    }
+    .record-footer { display: flex; justify-content: flex-end; gap: 0.4rem; margin-top: 0.6rem; }
+
+    /* ── Samples table ── */
+    .table-wrap { overflow-x: auto; background: white; border: 1px solid var(--border); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th { text-align: left; padding: 0.65rem 0.85rem; background: #f9fafb; border-bottom: 2px solid var(--border); font-size: 0.78rem; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+    td { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: top; word-break: break-word; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+    .company-link { color: var(--primary); cursor: pointer; }
+    .company-link:hover { text-decoration: underline; }
+
+    /* ── Knowledge notes ── */
+    .note-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .note-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .note-body {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+    }
+    .note-footer { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem; }
+    .tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .tag { font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #f3f4f6; color: var(--text-muted); }
+    .note-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; }
+    .note-actions { display: flex; gap: 0.35rem; }
+
+    /* ── Related notes (inside company detail) ── */
+    .related-note-item {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+    .related-note-item:hover { background: #dbeafe; }
+    .related-note-item .rn-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .related-note-item .rn-date { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── Settings ── */
+    .settings-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .settings-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .settings-card p { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.9rem; line-height: 1.6; }
+
+    /* ── Modal ── */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    #modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.22);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .modal-title { font-size: 1.05rem; font-weight: 700; }
+    .modal-close { cursor: pointer; color: var(--text-muted); font-size: 1.2rem; background: none; border: none; padding: 0.2rem 0.4rem; line-height: 1; }
+    .modal-close:hover { color: var(--text); }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+      background: white;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--primary); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .nav-brand { font-size: 0.85rem; padding-right: 0.75rem; margin-right: 0.25rem; }
+      .nav-link { padding: 1rem 0.6rem; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">🧪 화학자재 CRM</div>
+    <div class="nav-link active" data-view="view-companies">업체 목록</div>
+    <div class="nav-link" data-view="view-samples">견본 전체</div>
+    <div class="nav-link" data-view="view-knowledge">지식 노트</div>
+    <div class="nav-link" data-view="view-settings">설정</div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ── 업체 목록 ── -->
+  <section id="view-companies" class="view active">
+    <div class="page-header">
+      <span class="page-title">업체 목록</span>
+      <button class="btn btn-primary" onclick="openCompanyModal()">+ 업체 추가</button>
+    </div>
+    <div class="search-bar">
+      <input id="company-search" class="search-input" type="text"
+        placeholder="업체명, 담당자, 취급 품목으로 검색…" oninput="renderCompanyList()">
+    </div>
+    <div id="company-list"></div>
+  </section>
+
+  <!-- ── 업체 상세 ── -->
+  <section id="view-company-detail" class="view">
+    <div id="company-detail-content"></div>
+  </section>
+
+  <!-- ── 견본 전체 ── -->
+  <section id="view-samples" class="view">
+    <div class="page-header">
+      <span class="page-title">견본 전체 보기</span>
+    </div>
+    <div class="filter-row">
+      <input id="sample-search" class="search-input" type="text"
+        placeholder="업체명, 견본명 검색…" oninput="renderAllSamples()"
+        style="max-width:260px">
+      <span class="filter-label">기간:</span>
+      <input id="sample-date-from" class="date-input" type="date" onchange="renderAllSamples()">
+      <span class="filter-label">~</span>
+      <input id="sample-date-to" class="date-input" type="date" onchange="renderAllSamples()">
+      <button class="btn btn-ghost btn-sm" onclick="clearSampleFilters()">초기화</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>입수 날짜</th>
+            <th>업체명</th>
+            <th>견본명/품번</th>
+            <th>수량</th>
+            <th>검토 결과</th>
+          </tr>
+        </thead>
+        <tbody id="sample-table-body"></tbody>
+      </table>
+    </div>
+    <div id="sample-empty" class="empty-state" style="display:none">견본 기록이 없습니다.</div>
+  </section>
+
+  <!-- ── 지식 노트 ── -->
+  <section id="view-knowledge" class="view">
+    <div class="page-header">
+      <span class="page-title">화학 지식 노트</span>
+      <button class="btn btn-primary" onclick="openNoteModal()">+ 노트 추가</button>
+    </div>
+    <div class="search-bar">
+      <input id="note-search" class="search-input" type="text"
+        placeholder="제목, 태그, 업체명으로 검색…" oninput="renderKnowledgeList()">
+    </div>
+    <div id="knowledge-list"></div>
+  </section>
+
+  <!-- ── 설정 ── -->
+  <section id="view-settings" class="view">
+    <div class="page-header"><span class="page-title">데이터 설정</span></div>
+    <div class="settings-card">
+      <h3>📥 데이터 내보내기</h3>
+      <p>모든 데이터를 JSON 파일로 저장합니다. 백업이나 기기 이전 시 사용하세요.</p>
+      <button class="btn btn-primary" onclick="exportData()">JSON 내보내기</button>
+    </div>
+    <div class="settings-card">
+      <h3>📤 데이터 가져오기</h3>
+      <p>이전에 내보낸 JSON 파일을 불러옵니다.<br><strong>기존 데이터는 덮어씌워집니다.</strong> 먼저 내보내기를 권장합니다.</p>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">JSON 파일 선택</button>
+    </div>
+    <div class="settings-card">
+      <h3>🗑 데이터 초기화</h3>
+      <p>모든 데이터를 삭제합니다. 되돌릴 수 없으니 먼저 내보내기를 권장합니다.</p>
+      <button class="btn btn-danger" onclick="clearAllData()">전체 초기화</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Modal ── -->
+<div id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal-box">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  Data Layer
+// ════════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'chem_crm_data';
+let state = { companies: [], knowledgeNotes: [] };
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+  if (!Array.isArray(state.companies)) state.companies = [];
+  if (!Array.isArray(state.knowledgeNotes)) state.knowledgeNotes = [];
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function genId() { return crypto.randomUUID(); }
+function today() { return new Date().toISOString().slice(0, 10); }
+
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Navigation
+// ════════════════════════════════════════════════════════════════
+let currentView = 'view-companies';
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  currentView = id;
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.view === id);
+  });
+  if (id === 'view-samples') renderAllSamples();
+  if (id === 'view-knowledge') renderKnowledgeList();
+}
+
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => showView(link.dataset.view));
+});
+
+// ════════════════════════════════════════════════════════════════
+//  Modal
+// ════════════════════════════════════════════════════════════════
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => {
+    const first = document.querySelector('#modal-content input, #modal-content textarea');
+    if (first) first.focus();
+  }, 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ════════════════════════════════════════════════════════════════
+//  Company CRUD
+// ════════════════════════════════════════════════════════════════
+function openCompanyModal(id) {
+  const c = id ? state.companies.find(x => x.id === id) : null;
+  openModal(`
+    <div class="modal-header">
+      <span class="modal-title">${c ? '업체 수정' : '업체 추가'}</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>업체명 *</label>
+      <input id="f-cname" type="text" value="${esc(c?.name || '')}" placeholder="예: ㈜한국화학">
+    </div>
+    <div class="form-group">
+      <label>담당자 이름</label>
+      <input id="f-ccontact" type="text" value="${esc(c?.contact || '')}" placeholder="예: 김철수">
+    </div>
+    <div class="form-group">
+      <label>연락처</label>
+      <input id="f-cphone" type="text" value="${esc(c?.phone || '')}" placeholder="예: 010-1234-5678">
+    </div>
+    <div class="form-group">
+      <label>취급 품목</label>
+      <input id="f-citems" type="text" value="${esc(c?.items || '')}" placeholder="예: 계면활성제, 고분자수지">
+    </div>
+    <div class="form-group">
+      <label>특이사항</label>
+      <textarea id="f-cnotes" placeholder="거래 조건, 주의사항 등">${esc(c?.notes || '')}</textarea>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveCompany('${id || ''}')">저장</button>
+    </div>
+  `);
+}
+
+function saveCompany(id) {
+  const name = document.getElementById('f-cname').value.trim();
+  if (!name) { alert('업체명을 입력하세요.'); return; }
+  const fields = {
+    name,
+    contact: document.getElementById('f-ccontact').value.trim(),
+    phone:   document.getElementById('f-cphone').value.trim(),
+    items:   document.getElementById('f-citems').value.trim(),
+    notes:   document.getElementById('f-cnotes').value.trim(),
+  };
+  if (id) {
+    const c = state.companies.find(x => x.id === id);
+    if (c) Object.assign(c, fields);
+  } else {
+    state.companies.push({ id: genId(), ...fields, consultations: [], samples: [] });
+  }
+  saveData();
+  closeModal();
+  if (id && currentView === 'view-company-detail') showCompanyDetail(id);
+  else renderCompanyList();
+}
+
+function deleteCompany(id) {
+  if (!confirm('이 업체와 모든 기록을 삭제하시겠습니까?')) return;
+  state.companies = state.companies.filter(x => x.id !== id);
+  saveData();
+  showView('view-companies');
+  renderCompanyList();
+}
+
+function renderCompanyList() {
+  const q = (document.getElementById('company-search')?.value || '').toLowerCase();
+  let list = state.companies;
+  if (q) list = list.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    (c.contact || '').toLowerCase().includes(q) ||
+    (c.items || '').toLowerCase().includes(q)
+  );
+  const el = document.getElementById('company-list');
+  if (!el) return;
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-state">${q ? '검색 결과가 없습니다.' : '등록된 업체가 없습니다.<br>위의 <b>+ 업체 추가</b> 버튼으로 첫 번째 업체를 등록하세요.'}</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card-grid">${list.map(c => `
+    <div class="card company-card" onclick="showCompanyDetail('${c.id}')">
+      <div class="card-title">${esc(c.name)}</div>
+      <div class="card-meta">
+        ${c.contact ? `<span>👤 ${esc(c.contact)}${c.phone ? ' · ' + esc(c.phone) : ''}</span>` : ''}
+        ${c.items   ? `<span>🧪 ${esc(c.items)}</span>` : ''}
+        <span style="margin-top:0.25rem;color:#9ca3af;font-size:0.73rem">
+          상담 ${c.consultations.length}건 · 견본 ${c.samples.length}건
+        </span>
+      </div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-ghost btn-sm" onclick="openCompanyModal('${c.id}')">수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCompany('${c.id}')">삭제</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Company Detail
+// ════════════════════════════════════════════════════════════════
+let detailCompanyId = null;
+let activeTab = 'tab-consultations';
+
+function showCompanyDetail(id) {
+  detailCompanyId = id;
+  const c = state.companies.find(x => x.id === id);
+  if (!c) return;
+  const relNotes = state.knowledgeNotes.filter(n => n.companyId === id);
+
+  document.getElementById('company-detail-content').innerHTML = `
+    <div class="back-btn" onclick="showView('view-companies');renderCompanyList()">← 목록으로</div>
+    <div class="detail-header">
+      <h2>${esc(c.name)}</h2>
+      <div class="detail-fields">
+        ${c.contact ? `<div class="detail-field"><label>담당자</label><p>${esc(c.contact)}</p></div>` : ''}
+        ${c.phone   ? `<div class="detail-field"><label>연락처</label><p>${esc(c.phone)}</p></div>` : ''}
+        ${c.items   ? `<div class="detail-field"><label>취급 품목</label><p>${esc(c.items)}</p></div>` : ''}
+        ${c.notes   ? `<div class="detail-field" style="grid-column:1/-1"><label>특이사항</label><p style="white-space:pre-wrap">${esc(c.notes)}</p></div>` : ''}
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openCompanyModal('${id}')">✏️ 수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCompany('${id}')">삭제</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn ${activeTab==='tab-consultations'?'active':''}" id="tbtn-consultations"
+        onclick="switchTab('tab-consultations')">상담 기록 (${c.consultations.length})</button>
+      <button class="tab-btn ${activeTab==='tab-samples'?'active':''}" id="tbtn-samples"
+        onclick="switchTab('tab-samples')">견본 기록 (${c.samples.length})</button>
+      <button class="tab-btn ${activeTab==='tab-notes'?'active':''}" id="tbtn-notes"
+        onclick="switchTab('tab-notes')">관련 노트 (${relNotes.length})</button>
+    </div>
+    <div id="tab-consultations" class="tab-panel ${activeTab==='tab-consultations'?'active':''}">
+      <div class="tab-header">
+        <button class="btn btn-primary btn-sm" onclick="openConsultationModal()">+ 상담 추가</button>
+      </div>
+      <div id="consultation-list"></div>
+    </div>
+    <div id="tab-samples" class="tab-panel ${activeTab==='tab-samples'?'active':''}">
+      <div class="tab-header">
+        <button class="btn btn-primary btn-sm" onclick="openSampleModal()">+ 견본 추가</button>
+      </div>
+      <div id="sample-list"></div>
+    </div>
+    <div id="tab-notes" class="tab-panel ${activeTab==='tab-notes'?'active':''}">
+      <div id="related-notes-list"></div>
+    </div>
+  `;
+  renderConsultationList();
+  renderSampleList();
+  renderRelatedNotes();
+  showView('view-company-detail');
+}
+
+function switchTab(tabId) {
+  activeTab = tabId;
+  ['consultations', 'samples', 'notes'].forEach(t => {
+    document.getElementById('tbtn-' + t)?.classList.toggle('active', tabId === 'tab-' + t);
+    document.getElementById('tab-' + t)?.classList.toggle('active', tabId === 'tab-' + t);
+  });
+}
+
+function updateTabCounts() {
+  const c = state.companies.find(x => x.id === detailCompanyId);
+  if (!c) return;
+  const relNotes = state.knowledgeNotes.filter(n => n.companyId === detailCompanyId);
+  const b = document.getElementById('tbtn-consultations');
+  const s = document.getElementById('tbtn-samples');
+  const n = document.getElementById('tbtn-notes');
+  if (b) b.textContent = `상담 기록 (${c.consultations.length})`;
+  if (s) s.textContent = `견본 기록 (${c.samples.length})`;
+  if (n) n.textContent = `관련 노트 (${relNotes.length})`;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Consultation CRUD
+// ════════════════════════════════════════════════════════════════
+function openConsultationModal(cid) {
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  const c = cid ? company.consultations.find(x => x.id === cid) : null;
+  const methods = ['전화', '방문', '이메일', '기타'];
+  openModal(`
+    <div class="modal-header">
+      <span class="modal-title">${c ? '상담 수정' : '상담 기록 추가'}</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>상담 날짜 *</label>
+      <input id="f-con-date" type="date" value="${c?.date || today()}">
+    </div>
+    <div class="form-group">
+      <label>상담 방법</label>
+      <select id="f-con-method">
+        ${methods.map(m => `<option ${c?.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>상담 내용 *</label>
+      <textarea id="f-con-content" style="min-height:110px" placeholder="상담한 내용을 자유롭게 입력하세요">${esc(c?.content || '')}</textarea>
+    </div>
+    <div class="form-group">
+      <label>다음 액션 / 팔로업</label>
+      <input id="f-con-action" type="text" value="${esc(c?.action || '')}" placeholder="다음에 해야 할 일 (선택)">
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveConsultation('${cid || ''}')">저장</button>
+    </div>
+  `);
+}
+
+function saveConsultation(cid) {
+  const content = document.getElementById('f-con-content').value.trim();
+  if (!content) { alert('상담 내용을 입력하세요.'); return; }
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  const data = {
+    date:    document.getElementById('f-con-date').value,
+    method:  document.getElementById('f-con-method').value,
+    content,
+    action:  document.getElementById('f-con-action').value.trim(),
+  };
+  if (cid) {
+    const idx = company.consultations.findIndex(x => x.id === cid);
+    if (idx !== -1) company.consultations[idx] = { ...company.consultations[idx], ...data };
+  } else {
+    company.consultations.unshift({ id: genId(), ...data });
+  }
+  saveData();
+  closeModal();
+  renderConsultationList();
+  updateTabCounts();
+}
+
+function deleteConsultation(cid) {
+  if (!confirm('이 상담 기록을 삭제하시겠습니까?')) return;
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  company.consultations = company.consultations.filter(x => x.id !== cid);
+  saveData();
+  renderConsultationList();
+  updateTabCounts();
+}
+
+function renderConsultationList() {
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  const el = document.getElementById('consultation-list');
+  if (!el || !company) return;
+  const sorted = [...company.consultations].sort((a, b) => b.date.localeCompare(a.date));
+  if (sorted.length === 0) {
+    el.innerHTML = '<div class="empty-state">상담 기록이 없습니다.<br>위의 <b>+ 상담 추가</b> 버튼으로 기록을 추가하세요.</div>';
+    return;
+  }
+  el.innerHTML = sorted.map(c => `
+    <div class="record-card">
+      <div class="record-header">
+        <span class="record-date">${c.date}</span>
+        <span class="record-badge">${esc(c.method)}</span>
+      </div>
+      <div class="record-content">${esc(c.content)}</div>
+      ${c.action ? `<div class="record-action-note">→ ${esc(c.action)}</div>` : ''}
+      <div class="record-footer">
+        <button class="btn btn-ghost btn-sm" onclick="openConsultationModal('${c.id}')">수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteConsultation('${c.id}')">삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Sample CRUD (per company)
+// ════════════════════════════════════════════════════════════════
+function openSampleModal(sid) {
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  const s = sid ? company.samples.find(x => x.id === sid) : null;
+  openModal(`
+    <div class="modal-header">
+      <span class="modal-title">${s ? '견본 수정' : '견본 기록 추가'}</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>입수 날짜 *</label>
+      <input id="f-sam-date" type="date" value="${s?.date || today()}">
+    </div>
+    <div class="form-group">
+      <label>견본명 / 품번 *</label>
+      <input id="f-sam-name" type="text" value="${esc(s?.sampleName || '')}" placeholder="예: KH-100, 에폭시수지 A형">
+    </div>
+    <div class="form-group">
+      <label>수량</label>
+      <input id="f-sam-qty" type="text" value="${esc(s?.quantity || '')}" placeholder="예: 500g × 2">
+    </div>
+    <div class="form-group">
+      <label>검토 결과 및 의견</label>
+      <textarea id="f-sam-result" placeholder="품질 검토 후 합부 판정, 특이사항 등">${esc(s?.result || '')}</textarea>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveSample('${sid || ''}')">저장</button>
+    </div>
+  `);
+}
+
+function saveSample(sid) {
+  const sampleName = document.getElementById('f-sam-name').value.trim();
+  if (!sampleName) { alert('견본명을 입력하세요.'); return; }
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  const data = {
+    date:       document.getElementById('f-sam-date').value,
+    sampleName,
+    quantity:   document.getElementById('f-sam-qty').value.trim(),
+    result:     document.getElementById('f-sam-result').value.trim(),
+  };
+  if (sid) {
+    const idx = company.samples.findIndex(x => x.id === sid);
+    if (idx !== -1) company.samples[idx] = { ...company.samples[idx], ...data };
+  } else {
+    company.samples.unshift({ id: genId(), ...data });
+  }
+  saveData();
+  closeModal();
+  renderSampleList();
+  updateTabCounts();
+}
+
+function deleteSample(sid) {
+  if (!confirm('이 견본 기록을 삭제하시겠습니까?')) return;
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  company.samples = company.samples.filter(x => x.id !== sid);
+  saveData();
+  renderSampleList();
+  updateTabCounts();
+}
+
+function renderSampleList() {
+  const company = state.companies.find(x => x.id === detailCompanyId);
+  const el = document.getElementById('sample-list');
+  if (!el || !company) return;
+  const sorted = [...company.samples].sort((a, b) => b.date.localeCompare(a.date));
+  if (sorted.length === 0) {
+    el.innerHTML = '<div class="empty-state">견본 기록이 없습니다.<br>위의 <b>+ 견본 추가</b> 버튼으로 기록을 추가하세요.</div>';
+    return;
+  }
+  el.innerHTML = sorted.map(s => `
+    <div class="record-card">
+      <div class="record-header">
+        <span class="record-date">${s.date}</span>
+        ${s.quantity ? `<span class="record-badge">수량: ${esc(s.quantity)}</span>` : ''}
+      </div>
+      <div class="record-content" style="font-weight:600">${esc(s.sampleName)}</div>
+      ${s.result ? `<div class="record-action-note">${esc(s.result)}</div>` : ''}
+      <div class="record-footer">
+        <button class="btn btn-ghost btn-sm" onclick="openSampleModal('${s.id}')">수정</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSample('${s.id}')">삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRelatedNotes() {
+  const el = document.getElementById('related-notes-list');
+  if (!el) return;
+  const notes = state.knowledgeNotes
+    .filter(n => n.companyId === detailCompanyId)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (notes.length === 0) {
+    el.innerHTML = '<div class="empty-state">연결된 지식 노트가 없습니다.<br>지식 노트 메뉴에서 이 업체를 선택해 추가할 수 있습니다.</div>';
+    return;
+  }
+  el.innerHTML = notes.map(n => `
+    <div class="related-note-item" onclick="goToNote('${n.id}')">
+      <div class="rn-title">${esc(n.title)}</div>
+      <div class="tags" style="margin:0.25rem 0">${(n.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <div class="rn-date">${n.date}</div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  All Samples View
+// ════════════════════════════════════════════════════════════════
+function renderAllSamples() {
+  const q    = (document.getElementById('sample-search')?.value || '').toLowerCase();
+  const from = document.getElementById('sample-date-from')?.value || '';
+  const to   = document.getElementById('sample-date-to')?.value || '';
+
+  let rows = [];
+  state.companies.forEach(c => {
+    c.samples.forEach(s => rows.push({ ...s, companyName: c.name, companyId: c.id }));
+  });
+  rows.sort((a, b) => b.date.localeCompare(a.date));
+
+  if (q) rows = rows.filter(r =>
+    r.companyName.toLowerCase().includes(q) ||
+    r.sampleName.toLowerCase().includes(q)
+  );
+  if (from) rows = rows.filter(r => r.date >= from);
+  if (to)   rows = rows.filter(r => r.date <= to);
+
+  const tbody = document.getElementById('sample-table-body');
+  const empty = document.getElementById('sample-empty');
+  if (!tbody) return;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.date}</td>
+      <td><span class="company-link" onclick="showCompanyDetail('${r.companyId}')">${esc(r.companyName)}</span></td>
+      <td>${esc(r.sampleName)}</td>
+      <td>${esc(r.quantity || '')}</td>
+      <td style="white-space:pre-wrap">${esc(r.result || '')}</td>
+    </tr>
+  `).join('');
+}
+
+function clearSampleFilters() {
+  ['sample-search', 'sample-date-from', 'sample-date-to'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  renderAllSamples();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Knowledge Notes CRUD
+// ════════════════════════════════════════════════════════════════
+function openNoteModal(id) {
+  const n = id ? state.knowledgeNotes.find(x => x.id === id) : null;
+  const companyOptions = state.companies
+    .map(c => `<option value="${c.id}" ${n?.companyId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`)
+    .join('');
+  openModal(`
+    <div class="modal-header">
+      <span class="modal-title">${n ? '노트 수정' : '지식 노트 추가'}</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>제목 *</label>
+      <input id="f-ntitle" type="text" value="${esc(n?.title || '')}" placeholder="예: 계면활성제 HLB값 이론">
+    </div>
+    <div class="form-group">
+      <label>내용</label>
+      <textarea id="f-nbody" style="min-height:130px" placeholder="이론, 트렌드, 중요 사항 등을 자유롭게 기록하세요">${esc(n?.body || '')}</textarea>
+    </div>
+    <div class="form-group">
+      <label>태그 (쉼표로 구분)</label>
+      <input id="f-ntags" type="text" value="${esc((n?.tags || []).join(', '))}"
+        placeholder="예: 계면활성제, 규제, 2024트렌드">
+    </div>
+    <div class="form-group">
+      <label>관련 업체</label>
+      <select id="f-ncompany">
+        <option value="">없음</option>
+        ${companyOptions}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>작성일</label>
+      <input id="f-ndate" type="date" value="${n?.date || today()}">
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveKnowledgeNote('${id || ''}')">저장</button>
+    </div>
+  `);
+}
+
+function saveKnowledgeNote(id) {
+  const title = document.getElementById('f-ntitle').value.trim();
+  if (!title) { alert('제목을 입력하세요.'); return; }
+  const tags = document.getElementById('f-ntags').value
+    .split(',').map(t => t.trim()).filter(Boolean);
+  const data = {
+    title,
+    body:      document.getElementById('f-nbody').value.trim(),
+    tags,
+    companyId: document.getElementById('f-ncompany').value,
+    date:      document.getElementById('f-ndate').value,
+  };
+  if (id) {
+    const idx = state.knowledgeNotes.findIndex(x => x.id === id);
+    if (idx !== -1) state.knowledgeNotes[idx] = { ...state.knowledgeNotes[idx], ...data };
+  } else {
+    state.knowledgeNotes.unshift({ id: genId(), ...data });
+  }
+  saveData();
+  closeModal();
+  renderKnowledgeList();
+}
+
+function deleteKnowledgeNote(id) {
+  if (!confirm('이 노트를 삭제하시겠습니까?')) return;
+  state.knowledgeNotes = state.knowledgeNotes.filter(x => x.id !== id);
+  saveData();
+  renderKnowledgeList();
+}
+
+function goToNote(id) {
+  showView('view-knowledge');
+  renderKnowledgeList();
+  setTimeout(() => {
+    const el = document.getElementById('note-' + id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+
+function renderKnowledgeList() {
+  const q = (document.getElementById('note-search')?.value || '').toLowerCase();
+  let list = [...state.knowledgeNotes].sort((a, b) => b.date.localeCompare(a.date));
+  if (q) {
+    list = list.filter(n => {
+      const cname = state.companies.find(c => c.id === n.companyId)?.name || '';
+      return n.title.toLowerCase().includes(q) ||
+        (n.tags || []).some(t => t.toLowerCase().includes(q)) ||
+        cname.toLowerCase().includes(q) ||
+        (n.body || '').toLowerCase().includes(q);
+    });
+  }
+  const el = document.getElementById('knowledge-list');
+  if (!el) return;
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-state">${q ? '검색 결과가 없습니다.' : '등록된 지식 노트가 없습니다.<br>위의 <b>+ 노트 추가</b> 버튼으로 첫 번째 노트를 작성하세요.'}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(n => {
+    const cname = state.companies.find(c => c.id === n.companyId)?.name || '';
+    return `
+      <div class="note-card" id="note-${n.id}">
+        <div class="note-title">${esc(n.title)}</div>
+        ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : ''}
+        <div class="note-footer">
+          <div>
+            ${(n.tags || []).length > 0 ? `<div class="tags">${n.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+            <div class="note-meta" style="margin-top:0.3rem">
+              ${n.date}${cname ? ` · <span class="company-link" onclick="showCompanyDetail('${n.companyId}')">${esc(cname)}</span>` : ''}
+            </div>
+          </div>
+          <div class="note-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openNoteModal('${n.id}')">수정</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteKnowledgeNote('${n.id}')">삭제</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Settings
+// ════════════════════════════════════════════════════════════════
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `chem_crm_backup_${today().replace(/-/g, '')}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!confirm('가져오기를 실행하면 현재 데이터가 덮어씌워집니다.\n계속하시겠습니까?')) {
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported.companies) || !Array.isArray(imported.knowledgeNotes))
+        throw new Error('형식 오류');
+      state = imported;
+      saveData();
+      renderCompanyList();
+      showView('view-companies');
+      alert('데이터를 성공적으로 가져왔습니다.');
+    } catch {
+      alert('올바른 백업 JSON 파일이 아닙니다.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!confirm('모든 데이터를 삭제합니다.\n이 작업은 되돌릴 수 없습니다.\n\n정말 삭제하시겠습니까?')) return;
+  state = { companies: [], knowledgeNotes: [] };
+  saveData();
+  renderCompanyList();
+  showView('view-companies');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  Init
+// ════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  renderCompanyList();
+  showView('view-companies');
+});
+</script>
+</body>
+</html>
